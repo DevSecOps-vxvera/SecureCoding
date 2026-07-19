@@ -1,5 +1,5 @@
-mkdir -p ~/taller-gemini-sast
-cd ~/taller-gemini-sast
+mkdir -p /taller-gemini-sast
+cd /taller-gemini-sast
 git clone https://github.com/TheHackerDev/damn-vulnerable-golang.git
 cd damn-vulnerable-golang
 npx https://github.com/google-gemini/gemini-cli
