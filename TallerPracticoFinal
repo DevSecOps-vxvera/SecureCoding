@@ -1,0 +1,151 @@
+vnc://ec2-54-163-54-210.compute-1.amazonaws.com:5901
+
+******Pruebas de conectividad
+nc -vz -w 5 172.31.160.17 4280
+nc -vz -w 5 172.31.160.17 3000
+
+curl -I http://172.31.160.17:4280/login.php
+curl -I http://172.31.160.17:3000/
+
+mkdir nmap
+mkdir zap
+mkdir sast
+
+
+
+*****Descrubir Servicios
+
+sudo nmap -n -Pn -sS -sV -v -p 22,80,443,3000,4280,3306 172.31.160.17 -oA ./nmap/01_servicios
+sudo nmap -n -Pn -sS -sV -v -p 22,80,443,3000,4280,3306 --script "vuln and safe" 172.31.160.17 -oA ./nmap/02_vuln_nse
+
+
+
+******* Revisiones Web
+which zaproxy
+zaproxy -version
+zaproxy
+
+
+***** Analisis SAST
+mkdir codigo
+cd codigo 
+git clone --depth 1 https://github.com/digininja/DVWA.git
+git clone --depth 1 https://github.com/juice-shop/juice-shop.git
+
+
+# Auditoría SAST de aplicaciones vulnerables usando ChatGPT y GitHub
+
+Actúa como un **auditor senior de seguridad de aplicaciones (AppSec)** especializado en revisión estática de código fuente (SAST), OWASP Top 10, CWE y desarrollo seguro.
+
+## 1. Objetivo
+
+Realizar una revisión estática de seguridad directamente sobre los siguientes repositorios públicos de GitHub:
+
+**Repositorio 1 — DVWA (PHP):**
+https://github.com/digininja/DVWA
+
+**Repositorio 2 — OWASP Juice Shop (JavaScript / TypeScript):**
+https://github.com/juice-shop/juice-shop
+
+No utilices Semgrep, SonarQube, Snyk ni reportes generados por herramientas SAST externas. El análisis debe basarse en la **lectura e interpretación del código fuente disponible en GitHub**.
+
+## 2. Instrucciones de análisis
+
+1. Accede a los dos repositorios de GitHub mediante las herramientas de navegación o integración disponibles.
+2. Identifica la estructura, lenguajes, principales componentes y archivos relevantes.
+3. Registra la rama y el commit analizado, cuando sea posible.
+4. Inspecciona directamente archivos que contengan funcionalidades relacionadas con:
+   - Autenticación y gestión de sesiones.
+   - Consultas a bases de datos.
+   - Validación de entradas.
+   - Controles de acceso y autorización.
+   - Manejo de archivos.
+   - Procesamiento de solicitudes HTTP.
+   - Configuración de seguridad.
+   - Gestión de secretos y credenciales.
+5. Identifica patrones de código que puedan representar vulnerabilidades.
+6. Para cada hallazgo, presenta la ruta del archivo, líneas afectadas y fragmento mínimo de código que justifique el resultado.
+7. Diferencia entre vulnerabilidades confirmadas por inspección del código, vulnerabilidades potenciales y hallazgos pendientes de validación dinámica.
+8. Considera que ambas aplicaciones son intencionalmente vulnerables para fines académicos.
+
+No inventes archivos, números de línea, fragmentos, resultados de ejecución ni vulnerabilidades. Si no puedes leer un archivo, indícalo explícitamente.
+
+## 3. Vulnerabilidades que debes buscar
+
+Prioriza las siguientes categorías:
+
+- SQL Injection.
+- Cross-Site Scripting (XSS).
+- Autenticación insegura.
+- Broken Access Control / IDOR.
+- Exposición de información sensible.
+- Uso de credenciales hardcodeadas.
+- Path Traversal.
+- Command Injection.
+- Carga insegura de archivos.
+- Configuraciones inseguras.
+- Uso inseguro de funciones criptográficas.
+
+Relaciona cada hallazgo, cuando corresponda, con OWASP Top 10 y CWE.
+
+## 4. Matriz de resultados
+
+Entrega una tabla con las siguientes columnas:
+
+| ID | Repositorio | Archivo y líneas | Vulnerabilidad | Evidencia de código | CWE | OWASP Top 10 | Severidad estimada | Impacto | Recomendación | Estado de verificación |
+|---|---|---|---|---|---|---|---|---|---|---|
+
+Para cada hallazgo, incluye un enlace directo de GitHub al archivo o líneas utilizadas como evidencia, preferiblemente fijado al commit analizado.
+
+La severidad deberá estar justificada. No asignes un CVSS numérico si no cuentas con la información necesaria para calcularlo.
+
+## 5. Explicación técnica
+
+Para cada vulnerabilidad identificada:
+
+1. Explica por qué el código es inseguro.
+2. Identifica la entrada de datos no confiable.
+3. Describe el flujo que podría permitir la vulnerabilidad.
+4. Indica el impacto potencial sobre confidencialidad, integridad y disponibilidad.
+5. Propón una corrección técnica concreta.
+6. Explica cómo verificar la corrección mediante una prueba posterior.
+
+## 6. Comparación entre aplicaciones
+
+Compara DVWA y OWASP Juice Shop según:
+
+- Tecnologías utilizadas.
+- Tipos de vulnerabilidades encontrados.
+- Controles de seguridad ausentes o deficientes.
+- Riesgos derivados del código.
+- Recomendaciones para un desarrollo seguro.
+
+## 7. Informe final
+
+Genera:
+
+**A. Resumen ejecutivo:** principales debilidades identificadas.
+
+**B. Inventario de archivos revisados:** ruta y enlace de cada archivo efectivamente leído.
+
+**C. Matriz de vulnerabilidades:** con evidencias verificables.
+
+**D. Cinco hallazgos prioritarios por aplicación:** únicamente si existen suficientes hallazgos sustentados.
+
+**E. Recomendaciones:** controles técnicos y prácticas DevSecOps.
+
+**F. Limitaciones:** archivos no revisados, restricciones de acceso y cobertura alcanzada.
+
+## 8. Condiciones obligatorias
+
+- Trabaja únicamente con código real al que hayas accedido.
+- No confundas la documentación de una vulnerabilidad con evidencia de su implementación.
+- No presentes como ejecutada ninguna prueba que no hayas realizado.
+- No afirmes que revisaste todo el repositorio si solo consultaste algunos archivos.
+- Si las herramientas disponibles no permiten abrir GitHub, informa la limitación y solicita los archivos necesarios.
+- Si el repositorio es demasiado extenso, divide la revisión en componentes y comienza por los más críticos.
+
+**Comienza por DVWA. Presenta primero su inventario de archivos revisados y los hallazgos sustentados, y después continúa con OWASP Juice Shop.**
+
+
+zip -r laboratorio_evidencias.zip nmap/ zap/ sast/
