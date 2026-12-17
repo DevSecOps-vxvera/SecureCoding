@@ -6,6 +6,8 @@ npm install -g @google/gemini-cli
 gemini --version
 gemini
 
+TrustFolder
+
 #Login with Google
 
 /model
